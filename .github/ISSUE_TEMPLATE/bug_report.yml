@@ -21,6 +21,27 @@ body:
         - Add images and videos if possible
     validations:
       required: true
+  - type: input
+    attributes:
+      label: App and version
+      placeholder: Tumblr 45.8.0.110
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Patches version
+      placeholder: "1.54.0"
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Does it happen on the unpatched app?
+      options:
+        - "No, only when patched"
+        - "Yes, the unpatched app does it too"
+        - "I didn't check"
+    validations:
+      required: true
   - type: textarea
     attributes:
       label: Error logs
