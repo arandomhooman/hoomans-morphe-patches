@@ -1,3 +1,14 @@
+## [1.54.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.53.0...v1.54.0) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* **tumblr:** stop blog search crash from filtered ads ([4007c1c](https://github.com/arandomhooman/hoomans-morphe-patches/commit/4007c1c3f60bc60fdd15d5801eb0dc2a2fe4ebfc))
+* **twitch:** default to as.luminous.dev proxy ([c907cbd](https://github.com/arandomhooman/hoomans-morphe-patches/commit/c907cbd4cd4862b026f1724e1bae56318d20199d))
+
+### ✨ New Features
+
+* **webtoon:** support 26.102.1 and 26.121.2 ([12a72fe](https://github.com/arandomhooman/hoomans-morphe-patches/commit/12a72fe9a575fb40fe832ff51ca516f9878e3294))
+
 ## [1.53.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.52.1...v1.53.0) (2026-09-21)
 
 ### ✨ New Features

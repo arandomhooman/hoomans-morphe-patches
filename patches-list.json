@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.53.0",
+  "version": "1.54.0",
   "patches": [
     {
       "name": "7TV and BTTV emotes",
@@ -82,7 +82,7 @@
           "description": null,
           "required": true,
           "type": "kotlin.String",
-          "default": "https://lb-as.cdn-perfprod.com/live/",
+          "default": "https://as.luminous.dev/live/",
           "values": {
             "https://eu.luminous.dev/live/": "https://eu.luminous.dev/live/",
             "https://as.luminous.dev/live/": "https://as.luminous.dev/live/",
@@ -659,6 +659,18 @@
           "targets": [
             {
               "version": "3.9.5",
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.102.1",
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.121.2",
               "isExperimental": false,
               "minSdk": null,
               "description": null
