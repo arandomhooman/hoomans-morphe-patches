@@ -10,7 +10,6 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -154,53 +153,27 @@ val removeAdsPatch = bytecodePatch(
             ExternalLabel("original", factory.getInstruction(0)),
         )
 
-        // The blog-search cache accepts the factory results as a platform List and dereferences every
-        // element. Unlike the dashboard builder, it does not discard null entries. Skip the nulls the
-        // ad filter returns before TimelineMemoryCacheImpl indexes them by timeline ID.
-        val memoryCacheDef = classDefByStrings("TimelineMemoryCacheImpl").singleOrNull()
-            ?: throw PatchException(
-                "Tumblr: TimelineMemoryCacheImpl was not found uniquely. The timeline cache changed.",
-            )
-        val memoryCache = mutableClassDefBy(memoryCacheDef)
-        val bulkAdd = memoryCache.methods.singleOrNull { method ->
-            method.returnType == "V" &&
-                method.parameterTypes == listOf("Ljava/util/List;") &&
-                method.implementation?.instructions?.any { instruction ->
-                    val reference = (instruction as? ReferenceInstruction)?.reference as? MethodReference
-                    reference?.definingClass == "Lcom/google/common/collect/Multimap;" &&
-                        reference.name == "put"
-                } == true
-        } ?: throw PatchException(
-            "Tumblr: TimelineMemoryCacheImpl bulk add(List) method was not found uniquely.",
-        )
-
-        val cacheInstructions = bulkAdd.instructions
-        val dereferenceIndex = cacheInstructions.indexOfFirst { instruction ->
+        // Every other list builder skips a null from the factory, but the one behind blog search, blog tags
+        // and the other single-blog lists adds it unchecked, and the crash then surfaces in whichever
+        // reader reaches it first (the memory cache in #239, the adapter in #322). Skip the null at the
+        // add so no reader sees one.
+        val blogPostParser = BlogPostListParserFingerprint.method
+        val addIndices = blogPostParser.instructions.withIndex().filter { (_, instruction) ->
             val reference = (instruction as? ReferenceInstruction)?.reference as? MethodReference
-            reference?.definingClass == "Lhg0/n0;" &&
-                reference.name == "l" &&
-                reference.returnType == "Lcom/tumblr/rumblr/model/Timelineable;"
+            reference?.definingClass == "Ljava/util/List;" && reference.name == "add"
+        }.map { it.index }
+        if (addIndices.isEmpty()) {
+            throw PatchException("Tumblr: the blog post list parser no longer adds to a List; re-derive.")
         }
-        val timelineObjectRegister = (cacheInstructions.getOrNull(dereferenceIndex) as? FiveRegisterInstruction)
-            ?.registerC
-            ?: throw PatchException(
-                "Tumblr: TimelineMemoryCacheImpl timeline-object dereference changed shape.",
-            )
-        val putIndex = cacheInstructions.indexOfFirst { instruction ->
-            val reference = (instruction as? ReferenceInstruction)?.reference as? MethodReference
-            reference?.definingClass == "Lcom/google/common/collect/Multimap;" &&
-                reference.name == "put"
-        }
-        val continueIndex = (putIndex + 1 until cacheInstructions.size).firstOrNull { index ->
-            cacheInstructions[index].opcode in setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32)
-        } ?: throw PatchException(
-            "Tumblr: TimelineMemoryCacheImpl bulk-add loop back edge was not found.",
-        )
 
-        bulkAdd.addInstructionsWithLabels(
-            dereferenceIndex,
-            "if-eqz v$timelineObjectRegister, :next",
-            ExternalLabel("next", bulkAdd.getInstruction(continueIndex)),
-        )
+        // Last to first, so an insertion doesn't shift the indices still to be patched.
+        addIndices.asReversed().forEach { index ->
+            val itemRegister = blogPostParser.getInstruction<FiveRegisterInstruction>(index).registerD
+            blogPostParser.addInstructionsWithLabels(
+                index,
+                "if-eqz v$itemRegister, :skip",
+                ExternalLabel("skip", blogPostParser.getInstruction(index + 1)),
+            )
+        }
     }
 }
