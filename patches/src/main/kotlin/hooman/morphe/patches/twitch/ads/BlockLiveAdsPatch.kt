@@ -25,7 +25,7 @@ val blockLiveAdsPatch = bytecodePatch(
     val proxyUrl by stringOption(
         key = "proxyUrl",
         title = "Custom Proxy URL",
-        default = "https://lb-as.cdn-perfprod.com/live/",
+        default = "https://as.luminous.dev/live/",
         values = mapOf(
             "https://eu.luminous.dev/live/" to "https://eu.luminous.dev/live/",
             "https://as.luminous.dev/live/" to "https://as.luminous.dev/live/",
@@ -42,7 +42,7 @@ val blockLiveAdsPatch = bytecodePatch(
 
     execute {
         // The live HLS URL is built in one lambda; its second instance field (b) holds the stream name.
-        // Replace the whole body with PerfProd's live manifest URL. The proxy obtains its own token,
+        // Replace the whole body with the chosen proxy's manifest URL. The proxy obtains its own token,
         // so the two lambda args go unused. Resolve the field from the matched class to survive R8 names.
         val method = LiveManifestUrlBuilderFingerprint.method
         val streamNameField = "${method.definingClass}->b:Ljava/lang/String;"
