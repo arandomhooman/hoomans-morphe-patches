@@ -61,3 +61,20 @@ object ShowToastFingerprint : Fingerprint(
         ),
     ),
 )
+
+internal const val PARTNER_KEY = "KEY_ACCOUNTABILITY_PARTNER"
+
+// Coroutine that saves the chosen accountability partner. The only method that uses the partner key
+// and then reads the server's GenericResponse message.
+object SetPartnerFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;"),
+    strings = listOf(PARTNER_KEY),
+    filters = listOf(
+        methodCall(
+            definingClass = "Lcom/blockerhero/data/model/GenericResponse;",
+            name = "getMessage",
+        ),
+    ),
+)

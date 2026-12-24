@@ -5,9 +5,9 @@ import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.rawResourcePatch
 
-// Mixel is React Native (Expo, Hermes HBC98): the Premium logic is Hermes bytecode in
-// assets/index.android.bundle, not the DEX. RevenueCat entitlements feed two independent client-side
-// gates, and both have to move or only half the app unlocks.
+// Mixel is React Native (Expo, Hermes HBC96): the Premium logic is Hermes bytecode in
+// assets/index.android.bundle, not the DEX. The app has three separate client-side gate paths, and all
+// three edits below are needed for a complete unlock.
 //
 // 1. Customer status. handleCustomerInfo reads entitlements.active.pro and derives a status string
 //    ('lifetime' | 'subscriber' | 'free') stored in Redux; every Pro surface (paywall, feature gates,
@@ -17,7 +17,13 @@ import app.morphe.patcher.patch.rawResourcePatch
 //    false, so the fallback never runs, and swapping the 'free' string id (0x4312) to 'lifetime'
 //    (0xC4FA) hands every reader the top tier from a cold start, before RevenueCat ever syncs.
 //
-// 2. Recipe packs. Premium recipe packs are gated separately by an "entitled packs" selector that
+// 2. Pro products. Themes, premium recipe filters, and the Mixel Maximizer use getIsProUser, a selector
+//    that checks the purchased-product IDs instead of customerStatus. Its final product check loads the
+//    monthly product ID, calls includes(), then returns that result. Replace the four-byte string load
+//    with two two-byte LoadConstTrue instructions and return that register, yielding a real boolean true
+//    while preserving instruction boundaries and byte length.
+//
+// 3. Recipe packs. Premium recipe packs are gated separately by an "entitled packs" selector that
 //    returns all packs only if any of three inputs is truthy (admin user / owned packs / etc.),
 //    otherwise the owned-plus-free set. Its first JmpTrue tests param 3; at that point r0 still holds
 //    the global object (GetGlobalObject at the function entry, never clobbered before the jump), so
@@ -31,9 +37,9 @@ import app.morphe.patcher.patch.rawResourcePatch
 @Suppress("unused")
 val unlockPremiumPatch = rawResourcePatch(
     name = "Unlock Premium",
-    description = "Unlocks Mixel's Premium tier without a subscription: the Pro feature gates open " +
-        "and the premium recipe packs show as entitled. Both gates are read client-side from " +
-        "RevenueCat's entitlements, so this lifts them on-device. Anything Mixel actually checks " +
+    description = "Unlocks Mixel's Premium tier without a subscription: paid themes, premium recipe " +
+        "filters, the Mixel Maximizer, and premium recipe packs open. These gates are read client-side " +
+        "from RevenueCat's entitlements, so this lifts them on-device. Anything Mixel actually checks " +
         "server-side (if a later build moves a gate there) won't be covered.",
 ) {
     compatibleWith(
@@ -60,7 +66,7 @@ val unlockPremiumPatch = rawResourcePatch(
         // useCustomerStatus (#29570). The run is, in order:
         //   BA 08 00 01     JNotEqual +8, r0, r1        <- byte 2 (r0 -> r1): make r1 != r1, never jump
         //   73 00 12 43     LoadConstString r0, 0x4312  <- bytes 6-7 ('free' -> 'lifetime' = 0xC4FA, LE)
-        //   30 01           Ret r0
+        //   30 01           GetGlobalObject r1
         //   39 03 01 02     Call2 (console.log noise after the return)
         //   68
         val statusHook = intArrayOf(
@@ -74,7 +80,7 @@ val unlockPremiumPatch = rawResourcePatch(
         val statusMatch = bytes.findUnique(statusHook)
             ?: throw PatchException(
                 "useCustomerStatus signature not found in $bundlePath. This patch targets Mixel " +
-                    "1.19.11 (Hermes HBC98); the bundle likely changed in a newer build and the " +
+                    "1.19.11 (Hermes HBC96); the bundle likely changed in a newer build and the " +
                     "signature must be re-derived.",
             )
         // JNotEqual reg_a (byte 2): r0 (0x00) -> r1 (0x01) so the comparison is r1 != r1 (always false)
@@ -83,6 +89,31 @@ val unlockPremiumPatch = rawResourcePatch(
         // LoadConstString string id (bytes 6-7, little-endian): 'free' (0x4312) -> 'lifetime' (0xC4FA).
         bytes[statusMatch + 6] = 0xFA.toByte()
         bytes[statusMatch + 7] = 0xC4.toByte()
+
+        // getIsProUser (#25031), final purchased-product check. The run is:
+        //   36 02 03 01 99   GetByIdShort r2, r3, 'includes'
+        //   73 01 FA 75      LoadConstString r1, 'mixel_premium_monthly'
+        //   53 00 02 03 01   Call2 r0, r2, r3, r1
+        //   5C 00            Ret r0
+        val proSelector = intArrayOf(
+            0x36, 0x02, 0x03, 0x01, 0x99,
+            0x73, 0x01, 0xFA, 0x75,
+            0x53, 0x00, 0x02, 0x03, 0x01,
+            0x5C, 0x00,
+        ).map { it.toByte() }.toByteArray()
+
+        val proMatch = bytes.findUnique(proSelector)
+            ?: throw PatchException(
+                "getIsProUser signature not found in $bundlePath. This patch targets Mixel " +
+                    "1.19.11 (Hermes HBC96); re-derive the purchased-product selector.",
+            )
+        // HBC96 LoadConstTrue is two bytes (78 reg). Two copies exactly replace LoadConstString.
+        bytes[proMatch + 5] = 0x78
+        bytes[proMatch + 6] = 0x01
+        bytes[proMatch + 7] = 0x78
+        bytes[proMatch + 8] = 0x01
+        // Return r1, which now holds the boolean true, instead of includes()'s result in r0.
+        bytes[proMatch + 15] = 0x01
 
         // "Getting entitled packs" selector (#25046). The run is, in order:
         //   53 01 02 03 01   Call3 (console.log of "Getting entitled packs...")
@@ -101,7 +132,7 @@ val unlockPremiumPatch = rawResourcePatch(
         val packMatch = bytes.findUnique(packSelector)
             ?: throw PatchException(
                 "Pack-availability signature not found in $bundlePath. This patch targets Mixel " +
-                    "1.19.11 (Hermes HBC98); the bundle likely changed in a newer build and the " +
+                    "1.19.11 (Hermes HBC96); the bundle likely changed in a newer build and the " +
                     "signature must be re-derived.",
             )
         // JmpTrue register operand (byte 10): r1 (0x01) -> r0 (0x00).

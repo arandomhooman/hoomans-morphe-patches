@@ -28,8 +28,8 @@ import app.morphe.patcher.patch.rawResourcePatch
 // (the true constant, the function's own frame teardown, and the function's own "yearly" load from
 // the object pool). No new bl and no new pool materialization, which is the relocation class most
 // likely to crash at runtime. The bytes are machine code, so offsets and the object-pool slot shift
-// between releases; this is pinned to the 3.73.179 arm64 build and must be re-derived per version with
-// Blutter.
+// between releases; the signatures below are paired per supported arm64 build and must be re-derived
+// with Blutter for each new version.
 @Suppress("unused")
 val unlockPlusPatch = rawResourcePatch(
     name = "Unlock Plus",
@@ -44,7 +44,7 @@ val unlockPlusPatch = rawResourcePatch(
             name = "Finch",
             packageName = "com.finch.finch",
             appIconColor = 0xBFC2D0,
-            targets = listOf(AppTarget("3.73.179")),
+            targets = listOf(AppTarget("3.73.179"), AppTarget("3.73.203")),
         ),
     )
 
@@ -53,7 +53,7 @@ val unlockPlusPatch = rawResourcePatch(
         val lib = get(libPath)
         if (!lib.exists()) {
             throw PatchException(
-                "$libPath not found in the APK. This targets the arm64 Finch 3.73.179 build; apk-pure " +
+                "$libPath not found in the APK. This targets the supported arm64 Finch builds; apk-pure " +
                     "often serves a v7a-only bundle, so apply this to a merged arm64 universal built " +
                     "from a Play Store .apks export or the xapk split bundle (it carries " +
                     "split_config.arm64_v8a.apk). Merge it to a universal with APKEditor m first.",
@@ -70,7 +70,7 @@ val unlockPlusPatch = rawResourcePatch(
         //   mov  x29, x15
         //   sub  x15, x15, #0x20            ; AllocStack                     (overwrite starts here)
         //   ...stack-overflow check, finchSettingsManager init, getSetting setup...
-        val isUserSubscribedSig = intArrayOf(
+        val isUserSubscribedSig179 = intArrayOf(
             0xfd, 0x79, 0xbf, 0xa9, // stp  x29, x30, [x15, #-0x10]!
             0xfd, 0x03, 0x0f, 0xaa, // mov  x29, x15
             0xef, 0x81, 0x00, 0xd1, // sub  x15, x15, #0x20
@@ -87,6 +87,27 @@ val unlockPlusPatch = rawResourcePatch(
             0xf0, 0x0f, 0x49, 0x94, // bl   InitLateFinalStaticFieldStub
             0x70, 0x23, 0x40, 0x91, // add  x16, x27, #8, lsl #12
             0x10, 0x42, 0x43, 0xf9, // ldr  x16, [x16, #0x680]  <bool?> type args (pp+0x8680)
+        ).map { it.toByte() }.toByteArray()
+
+        // Finch 3.73.203 / Dart 3.10.9: isUserSubscribed() @ 0x12fdabc. The same two semantic pins
+        // moved to pp+0x92c0 (<bool?>) and pp+0xb520 (the override setting). Unique in its libapp.so.
+        val isUserSubscribedSig203 = intArrayOf(
+            0xfd, 0x79, 0xbf, 0xa9, // stp  x29, x30, [x15, #-0x10]!
+            0xfd, 0x03, 0x0f, 0xaa, // mov  x29, x15
+            0xef, 0x81, 0x00, 0xd1, // sub  x15, x15, #0x20
+            0x50, 0x27, 0x40, 0xf9, // ldr  x16, [x26, #0x48]   THR::stack_limit
+            0xff, 0x01, 0x10, 0xeb, // cmp  x15, x16
+            0x49, 0x0a, 0x00, 0x54, // b.ls #0x12fdc18
+            0x40, 0x3f, 0x40, 0xf9, // ldr  x0, [x26, #0x78]    field_table_values
+            0x00, 0x98, 0x52, 0xf9, // ldr  x0, [x0, #0x2530]
+            0x70, 0x23, 0x40, 0xf9, // ldr  x16, [x27, #0x40]   Sentinel
+            0x1f, 0x00, 0x10, 0x6b, // cmp  w0, w16
+            0x81, 0x00, 0x00, 0x54, // b.ne #0x12fdaf4
+            0x62, 0x23, 0x40, 0x91, // add  x2, x27, #8, lsl #12
+            0x42, 0x5c, 0x40, 0xf9, // ldr  x2, [x2, #0xb8]     Field finchSettingsManager
+            0x12, 0xae, 0x58, 0x94, // bl   InitLateFinalStaticFieldStub
+            0x70, 0x27, 0x40, 0x91, // add  x16, x27, #9, lsl #12
+            0x10, 0x62, 0x41, 0xf9, // ldr  x16, [x16, #0x2c0]  <bool?> type args (pp+0x92c0)
         ).map { it.toByte() }.toByteArray()
 
         // Overwrite the AllocStack at signature offset 8 with a constant-true return. The teardown
@@ -111,7 +132,7 @@ val unlockPlusPatch = rawResourcePatch(
         //   mov  x29, x15
         //   sub  x15, x15, #0x18            ; AllocStack                     (overwrite starts here)
         //   ...stack check, getAccountId, key load...
-        val getStateSig = intArrayOf(
+        val getStateSig179 = intArrayOf(
             0xfd, 0x79, 0xbf, 0xa9, // stp  x29, x30, [x15, #-0x10]!
             0xfd, 0x03, 0x0f, 0xaa, // mov  x29, x15
             0xef, 0x61, 0x00, 0xd1, // sub  x15, x15, #0x18
@@ -134,7 +155,7 @@ val unlockPlusPatch = rawResourcePatch(
         //   ldp  x29, x30, [x15], #0x10
         //   ret
         val getStateOverwriteAt = 8
-        val getStateOverwrite = intArrayOf(
+        val getStateOverwrite179 = intArrayOf(
             0x60, 0x83, 0x41, 0x91,
             0x00, 0xa4, 0x42, 0xf9,
             0xef, 0x03, 0x1d, 0xaa,
@@ -142,26 +163,82 @@ val unlockPlusPatch = rawResourcePatch(
             0xc0, 0x03, 0x5f, 0xd6,
         ).map { it.toByte() }.toByteArray()
 
-        // Both are mandatory: same build, same version pin, so a missing or ambiguous signature means
-        // the input isn't the expected 3.73.179 arm64 libapp.so. Fail loud rather than apply a partial
-        // unlock.
-        listOf(
-            Triple("isUserSubscribed", isUserSubscribedSig, isUserSubscribedOverwrite to isUserSubscribedOverwriteAt),
-            Triple("getUserSubscriptionState", getStateSig, getStateOverwrite to getStateOverwriteAt),
-        ).forEach { (label, signature, overwriteSpec) ->
-            val (overwrite, overwriteAt) = overwriteSpec
-            val match = bytes.findUnique(signature)
-                ?: throw PatchException(
-                    "Finch Plus signature ($label) not found in $libPath. This patch targets Finch " +
-                        "3.73.179 (arm64); a different build shifts these offsets and the object-pool " +
-                        "slots, so the signature must be re-derived with Blutter.",
+        // Finch 3.73.203 / Dart 3.10.9: getUserSubscriptionState() @ 0x12fda10. The per-account key
+        // and "yearly" moved together to pp+0x675b0 and pp+0x675b8.
+        val getStateSig203 = intArrayOf(
+            0xfd, 0x79, 0xbf, 0xa9, // stp  x29, x30, [x15, #-0x10]!
+            0xfd, 0x03, 0x0f, 0xaa, // mov  x29, x15
+            0xef, 0x61, 0x00, 0xd1, // sub  x15, x15, #0x18
+            0x50, 0x27, 0x40, 0xf9, // ldr  x16, [x26, #0x48]   THR::stack_limit
+            0xff, 0x01, 0x10, 0xeb, // cmp  x15, x16
+            0x89, 0x04, 0x00, 0x54, // b.ls #0x12fdab4
+            0x25, 0xf3, 0xfa, 0x97, // bl   getAccountId
+            0x01, 0xf0, 0x5f, 0xf8, // ldur x1, [x0, #-1]
+            0x21, 0x7c, 0x4c, 0xd3, // ubfx x1, x1, #0xc, #0x14
+            0x70, 0x9f, 0x41, 0x91, // add  x16, x27, #0x67, lsl #12
+            0x10, 0xda, 0x42, 0xf9, // ldr  x16, [x16, #0x5b0]  "8LLJTDVPH1" (pp+0x675b0)
+        ).map { it.toByte() }.toByteArray()
+        val getStateOverwrite203 = intArrayOf(
+            0x60, 0x9f, 0x41, 0x91, // add  x0, x27, #0x67, lsl #12
+            0x00, 0xdc, 0x42, 0xf9, // ldr  x0, [x0, #0x5b8]   "yearly" (pp+0x675b8)
+            0xef, 0x03, 0x1d, 0xaa,
+            0xfd, 0x79, 0xc1, 0xa8,
+            0xc0, 0x03, 0x5f, 0xd6,
+        ).map { it.toByte() }.toByteArray()
+
+        val buildSignatures = listOf(
+            FinchBuildSignatures(
+                version = "3.73.179",
+                isUserSubscribed = isUserSubscribedSig179,
+                getUserSubscriptionState = getStateSig179,
+                getUserSubscriptionStateOverwrite = getStateOverwrite179,
+            ),
+            FinchBuildSignatures(
+                version = "3.73.203",
+                isUserSubscribed = isUserSubscribedSig203,
+                getUserSubscriptionState = getStateSig203,
+                getUserSubscriptionStateOverwrite = getStateOverwrite203,
+            ),
+        )
+
+        // Both signatures must identify the same build. A partial match is a changed compiler output,
+        // not permission to apply half an unlock.
+        val matchingBuilds = buildSignatures.mapNotNull { build ->
+            val subscribedMatch = bytes.findUnique(build.isUserSubscribed)
+            val stateMatch = bytes.findUnique(build.getUserSubscriptionState)
+            when {
+                subscribedMatch == null && stateMatch == null -> null
+                subscribedMatch == null || stateMatch == null -> throw PatchException(
+                    "Finch Plus signatures only partially matched ${build.version} in $libPath. " +
+                        "Re-derive both functions with Blutter before patching this build.",
                 )
-            overwrite.forEachIndexed { i, b -> bytes[match + overwriteAt + i] = b }
+                else -> Triple(build, subscribedMatch, stateMatch)
+            }
+        }
+
+        val (build, subscribedMatch, stateMatch) = matchingBuilds.singleOrNull()
+            ?: throw PatchException(
+                "Finch Plus signatures did not identify exactly one supported build in $libPath. " +
+                    "This patch targets Finch 3.73.179 and 3.73.203 (arm64).",
+            )
+
+        isUserSubscribedOverwrite.forEachIndexed { i, b ->
+            bytes[subscribedMatch + isUserSubscribedOverwriteAt + i] = b
+        }
+        build.getUserSubscriptionStateOverwrite.forEachIndexed { i, b ->
+            bytes[stateMatch + getStateOverwriteAt + i] = b
         }
 
         lib.writeBytes(bytes)
     }
 }
+
+private data class FinchBuildSignatures(
+    val version: String,
+    val isUserSubscribed: ByteArray,
+    val getUserSubscriptionState: ByteArray,
+    val getUserSubscriptionStateOverwrite: ByteArray,
+)
 
 // Returns the single start index of [pattern], or null if absent. Throws on more than one match: an
 // ambiguous machine-code signature is too weak to overwrite blindly.

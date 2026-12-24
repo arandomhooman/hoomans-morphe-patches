@@ -13,9 +13,9 @@ import app.morphe.patcher.patch.rawResourcePatch
 @Suppress("unused")
 val unlockProPatch = rawResourcePatch(
     name = "Unlock Pro",
-    description = "Unlocks Hevy's Pro features without a subscription, like unlimited routines and " +
-        "advanced workout analytics. They run on the workout data on your device. Anything Hevy " +
-        "serves only to subscribed accounts can still stay locked.",
+    description = "Unlocks Hevy's on-device Pro gates, including advanced workout analytics. It does " +
+        "not remove the server-enforced routine limit, and anything Hevy serves only to subscribed " +
+        "accounts can stay locked.",
 ) {
     compatibleWith(
         Compatibility(
