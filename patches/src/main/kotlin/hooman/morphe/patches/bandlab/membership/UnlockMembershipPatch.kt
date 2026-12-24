@@ -8,6 +8,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import hooman.morphe.patches.bandlab.integrity.bypassInstallationCheckPatch
 
@@ -142,5 +143,21 @@ val unlockMembershipPatch = bytecodePatch(
                 )
             }
         }
+
+        // The Retune button also needs BandLab's remote flag studio_manual_pitch_correction_enabled,
+        // off by default, so it can vanish without an app update (issue #405). The class that works
+        // out the button's state reads that flag first, then whether a clip is selected and what
+        // else is open. Force only the flag. Pinned by the button's click handler name.
+        val retuneState = mutableClassDefBy(
+            classDefByStrings("onClickPitchTimeEditorInfo()V").singleOrNull()
+                ?: throw PatchException("BandLab: Retune button state class not found uniquely."),
+        ).methods.singleOrNull { it.name == "invokeSuspend" }
+            ?: throw PatchException("BandLab: Retune button state has no invokeSuspend.")
+        val flagIndex = retuneState.instructions.indexOfFirst { it.opcode == Opcode.IGET_BOOLEAN }
+        if (flagIndex < 0) {
+            throw PatchException("BandLab: the Retune flag read was not found.")
+        }
+        val flagRegister = (retuneState.instructions[flagIndex] as TwoRegisterInstruction).registerA
+        retuneState.addInstructions(flagIndex + 1, "const/4 v$flagRegister, 0x1")
     }
 }
