@@ -864,8 +864,7 @@ val unlockPremiumPatch = bytecodePatch(
         // y([B)[B that Base64-encodes and hands the string to Sync.native_lock. After re-sign,
         // native_lock returns null, y returns null, and the zip writer returns without writing
         // so the SAF file stays 0 bytes. Pin is the unique "eS" acquire token used only here.
-        // Return the raw zip bytes so export is non-empty; import of that file still needs a
-        // matching native path if you re-import into stock Poweramp.
+        // Return the raw bytes so export is non-empty. Stock Poweramp can't import that file.
         val exportCryptoHost = classDefByStrings("eS").singleOrNull()
             ?: throw PatchException(
                 "Poweramp: export crypto host (string eS) not found. Re-derive the settings-export " +
@@ -881,5 +880,42 @@ val unlockPremiumPatch = bytecodePatch(
         )
         exportSeal.addInstructions(0, "return-object p0")
 
+        // Settings import (issue #407). The matching decoder also ends in Sync.native_lock, so it
+        // returns null and import silently restores nothing, even from our own exports. Those hold
+        // plain data: a SQLite file inside the current zip layout, or a whole zip in the old one.
+        // Return either as is. Backups sealed by stock Poweramp still go through the native path.
+        // Pin is the unique "dS" acquire token used only here.
+        val importCryptoHost = classDefByStrings("dS").singleOrNull()
+            ?: throw PatchException(
+                "Poweramp: import crypto host (string dS) not found. Re-derive the settings-import " +
+                    "pin for this build.",
+            )
+        val importUnseal = mutableClassDefBy(importCryptoHost).methods.singleOrNull { method ->
+            AccessFlags.STATIC.isSet(method.accessFlags) &&
+                method.returnType == "[B" &&
+                method.parameterTypes == listOf("[B") &&
+                method.stringLiterals().contains("dS")
+        } ?: throw PatchException(
+            "Poweramp: import unseal ([B)[B with dS not found. Re-derive the settings-import pin.",
+        )
+        importUnseal.addInstructionsWithLabels(
+            0,
+            """
+                new-instance v0, Ljava/lang/String;
+                sget-object v1, Ljava/nio/charset/StandardCharsets;->ISO_8859_1:Ljava/nio/charset/Charset;
+                invoke-direct { v0, p0, v1 }, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
+                const-string v1, "SQLite format 3"
+                invoke-virtual { v0, v1 }, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+                move-result v1
+                if-nez v1, :plain
+                const-string v1, "PK\u0003\u0004"
+                invoke-virtual { v0, v1 }, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+                move-result v1
+                if-eqz v1, :sealed
+                :plain
+                return-object p0
+            """,
+            ExternalLabel("sealed", importUnseal.getInstruction(0)),
+        )
     }
 }
