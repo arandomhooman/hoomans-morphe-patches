@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-24T22:48:48",
-  "description": "## [1.55.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.54.0...v1.55.0) (2026-12-24)\n\n### ✨ New Features\n\n* **webtoon:** add Disable promo popups patch ([c2dc3fa](https://github.com/arandomhooman/hoomans-morphe-patches/commit/c2dc3fa1ea6abc41069531187502781b220e3ab6))",
-  "download_url": "https://github.com/arandomhooman/hoomans-morphe-patches/releases/download/v1.55.0/patches-1.55.0.mpp",
+  "created_at": "2026-12-24T23:37:03",
+  "description": "## [1.56.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.55.0...v1.56.0) (2026-12-24)\n\n### 🐛 Bug Fixes\n\n* **blockerhero:** make Time Delay and Myself partners work without an account ([905c143](https://github.com/arandomhooman/hoomans-morphe-patches/commit/905c1433e48d6429623c3f0d9ae7296e5cddf426))\n* **hevy:** correct the Unlock Pro description ([f34d3c2](https://github.com/arandomhooman/hoomans-morphe-patches/commit/f34d3c208bc9253f3d0af4c86884ea65fa4bf6b1))\n* **mixel:** unlock the remaining pro features ([6a17a32](https://github.com/arandomhooman/hoomans-morphe-patches/commit/6a17a320b2e920317536192370bcdcf8a1bf2736))\n\n### ✨ New Features\n\n* **finch:** support 3.73.203 ([6510387](https://github.com/arandomhooman/hoomans-morphe-patches/commit/65103878904bf86c4c87e0f4790f21bf1fbf5b0d))",
+  "download_url": "https://github.com/arandomhooman/hoomans-morphe-patches/releases/download/v1.56.0/patches-1.56.0.mpp",
   "signature_download_url": "",
-  "version": "1.55.0"
+  "version": "1.56.0"
 }

@@ -1,3 +1,15 @@
+## [1.56.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.55.0...v1.56.0) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **blockerhero:** make Time Delay and Myself partners work without an account ([905c143](https://github.com/arandomhooman/hoomans-morphe-patches/commit/905c1433e48d6429623c3f0d9ae7296e5cddf426))
+* **hevy:** correct the Unlock Pro description ([f34d3c2](https://github.com/arandomhooman/hoomans-morphe-patches/commit/f34d3c208bc9253f3d0af4c86884ea65fa4bf6b1))
+* **mixel:** unlock the remaining pro features ([6a17a32](https://github.com/arandomhooman/hoomans-morphe-patches/commit/6a17a320b2e920317536192370bcdcf8a1bf2736))
+
+### ✨ New Features
+
+* **finch:** support 3.73.203 ([6510387](https://github.com/arandomhooman/hoomans-morphe-patches/commit/65103878904bf86c4c87e0f4790f21bf1fbf5b0d))
+
 ## [1.55.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.54.0...v1.55.0) (2026-12-24)
 
 ### ✨ New Features
