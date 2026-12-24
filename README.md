@@ -12,7 +12,7 @@ Personal [Morphe](https://morphe.software) patches for paid Android apps.
 ## 🩹 Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.54.0](https://github.com/arandomhooman/hoomans-morphe-patches/releases/tag/v1.54.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;64 patches total
+> **[v1.55.0](https://github.com/arandomhooman/hoomans-morphe-patches/releases/tag/v1.55.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;65 patches total
 <details>
 <summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;7 patches</summary>
 <br>
@@ -85,6 +85,22 @@ Personal [Morphe](https://morphe.software) patches for paid Android apps.
 |----------|----------------|-----------|
 | [Disable cloud sign-in prompt](#disable-cloud-sign-in-prompt) | Keeps the optional Microsoft cloud sign-in onboarding from replacing SwiftKey's launcher, so local keyboard setup and settings remain usable without an account. This does not sign in or unlock cloud sync and other account-backed features. |  |
 | [Disable telemetry](#disable-telemetry) | Stops SwiftKey's first-party telemetry records and uploads, Adjust attribution, Crashlytics, Firebase Sessions, legacy Google Analytics, and app exception reporting. Push messaging and the multipurpose job service stay enabled. |  |
+
+</details>
+
+<details>
+<summary>📦 WEBTOON&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 3.9.5 | 26.102.1 | 26.121.2 |
+| :---: | :---: | :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Disable promo popups](#disable-promo-popups) | Stops the promotional popups WEBTOON shows over the app, like the "Today's Unlock" one on launch. Coupon and event popups sent the same way are hidden too. Service notices and update prompts still show. |  |
+| [Remove ads](#remove-ads) | Removes the ads WEBTOON shows while reading and browsing: the in-viewer top and end ads, the home feed ads, and the title-page banner. Locked episodes (Fast Pass, Daily Pass, coin-unlocked) are served by WEBTOON's servers and still need coins or a wait, so this does not unlock them. |  |
 
 </details>
 
@@ -195,21 +211,6 @@ Personal [Morphe](https://morphe.software) patches for paid Android apps.
 | [Remove ads](#remove-ads) | Removes the ads Moovit shows around the map and search and between screens. |  |
 | [Unlock Moovit+](#unlock-moovit) | Unlocks the Moovit+ extras without paying, like the extra sort and time-of-travel options and compare-on-map, and stops the upgrade-to-Moovit+ popups that nag you on app open. Things Moovit runs on its servers, like transit ticketing, still need the real subscription. Pair this with Remove ads for the ad-free part of Moovit+. |  |
 | [Use your own Maps API key [REQUIRED]](#use-your-own-maps-api-key-required) | Required for maps and exact-address search. Patching breaks Moovit's built-in Google Maps Platform key, so supply your own from a Google Cloud project. Enable Maps SDK for Android, Places API (New), and Geocoding API, turn on billing, create an API key, and paste it in (leaving it unrestricted is easiest). Remove ads and Unlock Moovit+ both pull this in. | • Google Maps Platform API key |
-
-</details>
-
-<details>
-<summary>📦 WEBTOON&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 3.9.5 | 26.102.1 | 26.121.2 |
-| :---: | :---: | :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Remove ads](#remove-ads) | Removes the ads WEBTOON shows while reading and browsing: the in-viewer top and end ads, the home feed ads, and the title-page banner. Locked episodes (Fast Pass, Daily Pass, coin-unlocked) are served by WEBTOON's servers and still need coins or a wait, so this does not unlock them. |  |
 
 </details>
 

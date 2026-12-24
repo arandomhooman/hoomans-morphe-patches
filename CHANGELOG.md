@@ -1,3 +1,9 @@
+## [1.55.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.54.0...v1.55.0) (2026-12-24)
+
+### ✨ New Features
+
+* **webtoon:** add Disable promo popups patch ([c2dc3fa](https://github.com/arandomhooman/hoomans-morphe-patches/commit/c2dc3fa1ea6abc41069531187502781b220e3ab6))
+
 ## [1.54.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.53.0...v1.54.0) (2026-12-17)
 
 ### 🐛 Bug Fixes

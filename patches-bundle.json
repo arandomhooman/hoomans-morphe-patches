@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T05:29:57",
-  "description": "## [1.54.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.53.0...v1.54.0) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* **tumblr:** stop blog search crash from filtered ads ([4007c1c](https://github.com/arandomhooman/hoomans-morphe-patches/commit/4007c1c3f60bc60fdd15d5801eb0dc2a2fe4ebfc))\n* **twitch:** default to as.luminous.dev proxy ([c907cbd](https://github.com/arandomhooman/hoomans-morphe-patches/commit/c907cbd4cd4862b026f1724e1bae56318d20199d))\n\n### ✨ New Features\n\n* **webtoon:** support 26.102.1 and 26.121.2 ([12a72fe](https://github.com/arandomhooman/hoomans-morphe-patches/commit/12a72fe9a575fb40fe832ff51ca516f9878e3294))",
-  "download_url": "https://github.com/arandomhooman/hoomans-morphe-patches/releases/download/v1.54.0/patches-1.54.0.mpp",
+  "created_at": "2026-12-24T22:48:48",
+  "description": "## [1.55.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.54.0...v1.55.0) (2026-12-24)\n\n### ✨ New Features\n\n* **webtoon:** add Disable promo popups patch ([c2dc3fa](https://github.com/arandomhooman/hoomans-morphe-patches/commit/c2dc3fa1ea6abc41069531187502781b220e3ab6))",
+  "download_url": "https://github.com/arandomhooman/hoomans-morphe-patches/releases/download/v1.55.0/patches-1.55.0.mpp",
   "signature_download_url": "",
-  "version": "1.54.0"
+  "version": "1.55.0"
 }
