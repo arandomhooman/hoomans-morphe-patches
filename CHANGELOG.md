@@ -1,3 +1,10 @@
+## [1.56.1](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.56.0...v1.56.1) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* **bandlab:** keep the Retune button available ([30b0411](https://github.com/arandomhooman/hoomans-morphe-patches/commit/30b041152edf610ebfd314c5fb378d4099f91efb))
+* **poweramp:** import settings exported by the patched app ([3355551](https://github.com/arandomhooman/hoomans-morphe-patches/commit/335555166d3e6fe285b45813dc7c0a21bfccb823))
+
 ## [1.56.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.55.0...v1.56.0) (2026-12-24)
 
 ### 🐛 Bug Fixes

@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-24T23:37:03",
-  "description": "## [1.56.0](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.55.0...v1.56.0) (2026-12-24)\n\n### 🐛 Bug Fixes\n\n* **blockerhero:** make Time Delay and Myself partners work without an account ([905c143](https://github.com/arandomhooman/hoomans-morphe-patches/commit/905c1433e48d6429623c3f0d9ae7296e5cddf426))\n* **hevy:** correct the Unlock Pro description ([f34d3c2](https://github.com/arandomhooman/hoomans-morphe-patches/commit/f34d3c208bc9253f3d0af4c86884ea65fa4bf6b1))\n* **mixel:** unlock the remaining pro features ([6a17a32](https://github.com/arandomhooman/hoomans-morphe-patches/commit/6a17a320b2e920317536192370bcdcf8a1bf2736))\n\n### ✨ New Features\n\n* **finch:** support 3.73.203 ([6510387](https://github.com/arandomhooman/hoomans-morphe-patches/commit/65103878904bf86c4c87e0f4790f21bf1fbf5b0d))",
-  "download_url": "https://github.com/arandomhooman/hoomans-morphe-patches/releases/download/v1.56.0/patches-1.56.0.mpp",
+  "created_at": "2026-12-25T00:31:37",
+  "description": "## [1.56.1](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.56.0...v1.56.1) (2026-12-25)\n\n### 🐛 Bug Fixes\n\n* **bandlab:** keep the Retune button available ([30b0411](https://github.com/arandomhooman/hoomans-morphe-patches/commit/30b041152edf610ebfd314c5fb378d4099f91efb))\n* **poweramp:** import settings exported by the patched app ([3355551](https://github.com/arandomhooman/hoomans-morphe-patches/commit/335555166d3e6fe285b45813dc7c0a21bfccb823))",
+  "download_url": "https://github.com/arandomhooman/hoomans-morphe-patches/releases/download/v1.56.1/patches-1.56.1.mpp",
   "signature_download_url": "",
-  "version": "1.56.0"
+  "version": "1.56.1"
 }
