@@ -178,6 +178,12 @@ private val arm64NativeProbePatches = listOf(
         offset = 8,
         replacement = movW(register = 9, value = 1) + movW(register = 8, value = 1),
     ),
+    // 0x293d74 reads cert byte +0x355 off *0x888060 and the next cmp/b.ne gates CcPluginService
+    // output-callback registration (onPlay/onPause/onStop/onFlush/onVolume/onOutputRelease). The
+    // cert pointer is null after re-sign, so the read has to go, but forcing 0 also fails the
+    // compare and skips every callback, leaving the output plugin without them. Force the compared
+    // value to the stock cert byte (3) instead: the read is still gone, but the branch falls
+    // through and the callbacks register as they do on a legit cert.
     NativeProbePatch(
         label = "guard-355",
         signature = ints(
@@ -185,7 +191,7 @@ private val arm64NativeProbePatches = listOf(
             0x08, 0x55, 0x4D, 0x39, 0x1F, 0x0D, 0x00, 0x71,
         ),
         offset = 8,
-        replacement = movW(register = 8, value = 0),
+        replacement = movW(register = 8, value = 3),
     ),
     // Settings export/import (issue #94). Re-sign: JNI cert read fails, buildstamp writer at
     // 0x26d344 stores null to *0x888060 then cbz-skips the rest of init (and the follow-up bl
