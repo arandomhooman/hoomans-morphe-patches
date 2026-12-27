@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-25T00:31:37",
-  "description": "## [1.56.1](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.56.0...v1.56.1) (2026-12-25)\n\n### 🐛 Bug Fixes\n\n* **bandlab:** keep the Retune button available ([30b0411](https://github.com/arandomhooman/hoomans-morphe-patches/commit/30b041152edf610ebfd314c5fb378d4099f91efb))\n* **poweramp:** import settings exported by the patched app ([3355551](https://github.com/arandomhooman/hoomans-morphe-patches/commit/335555166d3e6fe285b45813dc7c0a21bfccb823))",
-  "download_url": "https://github.com/arandomhooman/hoomans-morphe-patches/releases/download/v1.56.1/patches-1.56.1.mpp",
+  "created_at": "2026-12-27T05:16:57",
+  "description": "## [1.56.2](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.56.1...v1.56.2) (2026-12-27)\n\n### 🐛 Bug Fixes\n\n* **poweramp:** keep output plugin callbacks on re-signed builds ([78cef05](https://github.com/arandomhooman/hoomans-morphe-patches/commit/78cef0529227ead9abbb58d2e5a41fa3bf491880))",
+  "download_url": "https://github.com/arandomhooman/hoomans-morphe-patches/releases/download/v1.56.2/patches-1.56.2.mpp",
   "signature_download_url": "",
-  "version": "1.56.1"
+  "version": "1.56.2"
 }

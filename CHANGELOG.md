@@ -1,3 +1,9 @@
+## [1.56.2](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.56.1...v1.56.2) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **poweramp:** keep output plugin callbacks on re-signed builds ([78cef05](https://github.com/arandomhooman/hoomans-morphe-patches/commit/78cef0529227ead9abbb58d2e5a41fa3bf491880))
+
 ## [1.56.1](https://github.com/arandomhooman/hoomans-morphe-patches/compare/v1.56.0...v1.56.1) (2026-12-25)
 
 ### 🐛 Bug Fixes
